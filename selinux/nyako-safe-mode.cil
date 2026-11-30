@@ -1,0 +1,24 @@
+; ROM-only dedicated root input reader. Merge alongside nyako.cil.
+; Static executable: no app/zygote domain input grants or runtime linker access.
+(type nyako_safemode)
+(typeattributeset domain (nyako_safemode))
+(type nyako_safemode_exec)
+(typeattributeset file_type (nyako_safemode_exec))
+(typeattributeset exec_type (nyako_safemode_exec))
+(typeattributeset system_file_type (nyako_safemode_exec))
+(roletype r nyako_safemode)
+(allow init nyako_safemode (process (transition rlimitinh siginh)))
+(allow nyako_safemode init (process (sigchld)))
+(allow init nyako_safemode_exec (file (read open getattr execute map)))
+(allow nyako_safemode nyako_safemode_exec (file (read open getattr execute map entrypoint)))
+(allow nyako_safemode system_file (dir (search)))
+(allow nyako_safemode device (dir (search)))
+(allow nyako_safemode input_device (dir (search open read getattr)))
+(allow nyako_safemode input_device (chr_file (open read getattr)))
+(allow nyako_safemode null_device (chr_file (open read write getattr)))
+(allow nyako_safemode properties_device (dir (search read open getattr)))
+(allow nyako_safemode property_type (file (open read getattr map)))
+(allow nyako_safemode system_data_file (dir (search)))
+(allow nyako_safemode shell_data_file (dir (search)))
+; nyako.cil grants domain access to nyako_data, including atomic publication
+; and flock on config/safe_mode_monitor.lock. DAC restricts writes to root.

@@ -1,0 +1,18 @@
+# Build output
+output/
+obj/
+libs/
+
+# Generated plugin headers / intermediates
+plugins/**/plugin_dex.h
+plugins/**/*_dex.h
+plugins/**/*_res.h
+plugins/**/*_asset.h
+plugins/**/dex_out/
+plugins/**/src_out/
+plugins/**/tmp_classes/
+
+# Local tooling
+*.log
+.DS_Store
+Thumbs.db

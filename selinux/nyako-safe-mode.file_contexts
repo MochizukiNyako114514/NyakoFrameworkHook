@@ -1,0 +1,2 @@
+# ROM only, together with nyako-safe-mode.cil.
+/system/bin/nyako_safemode    u:object_r:nyako_safemode_exec:s0

@@ -1,0 +1,8 @@
+# Install as /system/etc/init/nyako.rc with the merged policy/file_contexts.
+on post-fs-data
+    mkdir /data/local/nyako 0755 root root
+    mkdir /data/local/nyako/config 0755 root root
+    mkdir /data/local/nyako/modules 0755 root root
+    mkdir /data/local/nyako/state 0777 root root
+    mkdir /data/local/nyako/state/cmds 0777 root root
+    restorecon_recursive /data/local/nyako

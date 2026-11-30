@@ -1,0 +1,51 @@
+# Magisk/KernelSU magiskpolicy syntax. nyako_data is an OBJECT type.
+type nyako_data file_type
+typeattribute nyako_data mlstrustedobject
+# Parent directory access stays under the ROM's existing policy.
+# Same shared-data model as Vector's xposed_data; Unix permissions still apply.
+# Vector checks this before system-server injection; Magisk supplies it for Zygisk.
+# ROM integration must carry it explicitly instead of depending on a root provider.
+allow system_server system_server process execmem
+# Zygisk supplies both grants. Built-in Nyako must not depend on a root provider.
+allow zygote zygote process execmem
+# FreezeV2 network pass-through reads /proc/net/tcp* (proc_net_tcp_udp);
+# some ROM policies deny this read to system_server.
+allow system_server proc_net_tcp_udp file { read open getattr }
+# New Android kernels distinguish memfd from ordinary file/tmpfs. Nyako's
+# in-process loaders own their buffers; do NOT substitute "domain domain".
+# On older policies without memfd_file these two lines are inapplicable;
+# ordinary file/anonymous-memory grants above remain independent.
+allow system_server system_server memfd_file { read write getattr map execute }
+allow zygote zygote memfd_file { read write getattr map execute }
+# Unlike a root-daemon supplied Zygisk FD, Nyako/LSPlant creates its own memfd.
+# Declare its complete create/open path instead of relying on this phone's base.
+allow system_server system_server memfd_file { create open }
+allow zygote zygote memfd_file { create open }
+# Common embedded RTP/SharedMemory path: part of the FRAMEWORK policy, not
+# the OnePlus boot companion. Targets are vendor implementation attributes.
+allow { system_server system_app } hal_vibrator_service service_manager find
+allow { system_server system_app } hal_vibrator_server binder { call transfer }
+allow hal_vibrator_server { system_server system_app } binder { call transfer }
+allow hal_vibrator_server { system_server system_app } fd use
+allow { system_server system_app } hal_vibrator_server fd use
+allow hal_vibrator_server { system_server_tmpfs appdomain_tmpfs } file { read getattr map }
+allow hal_vibrator_server { system_server system_app } memfd_file { read getattr map }
+allow domain nyako_data { file dir lnk_file } *
+dontaudit domain nyako_data { file dir lnk_file } *
+# New children inherit the parent type by default. Do not use attribute-valued
+# type_transition here: magiskpolicy's runtime transition API takes concrete types.
+# The CIL form can use attributes because secilc expands them at compile time.
+
+# Only the owner (also checked by the kernel) may relabel its extracted resource.
+# This does NOT grant private-file read, directory search, or DAC override.
+# Pair ordinary app, system-UID and Bluetooth data with their matching hosts.
+# Do not grant appdomain relabelfrom on all app_data_file_type (Bluetooth/sandbox).
+allow { untrusted_app_all platform_app priv_app } { app_data_file privapp_data_file } file relabelfrom
+allow { system_app system_server } system_app_data_file file relabelfrom
+# system_server has no app filesDir; its module resources live in /data/system.
+# Owner-side relabel only; no app access or directory permissions on system data.
+allow system_server system_data_file file relabelfrom
+allow bluetooth bluetooth_data_file file relabelfrom
+# AOSP NFC host owns this data type; do not invent a secure_element data type.
+allow nfc nfc_data_file file relabelfrom
+allow nyako_data fs_type filesystem associate

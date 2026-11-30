@@ -1,0 +1,58 @@
+; Merge into Android platform policy (attributes below belong to the base policy).
+(type nyako_data)
+(typeattributeset file_type (nyako_data))
+(typeattributeset mlstrustedobject (nyako_data))
+; Required by the system-server Hook engine; supplied by Magisk for Zygisk.
+(allow system_server self (process (execmem)))
+(allow zygote self (process (execmem)))
+; FreezeV2 network pass-through reads /proc/net/tcp* (proc_net_tcp_udp).
+; Some ROM policies deny system_server this read; grant it explicitly.
+(allow system_server proc_net_tcp_udp (file (read open getattr)))
+; New-kernel anonymous file class, only each process's own buffers. Old ROMs
+; without this class omit the optional block; no cross-host memfd permissions.
+(optional nyako_runtime_memfd
+    (allow system_server self (memfd_file (create open read write getattr map execute)))
+    (allow zygote self (memfd_file (create open read write getattr map execute))))
+; Shared embedded RTP resources: ordinary hosts, not a root provider.
+(optional nyako_vibrator_resources
+    (allow system_server hal_vibrator_service (service_manager (find)))
+    (allow system_app hal_vibrator_service (service_manager (find)))
+    (allow system_server hal_vibrator_server (binder (call transfer)))
+    (allow system_app hal_vibrator_server (binder (call transfer)))
+    (allow hal_vibrator_server system_server (binder (call transfer)))
+    (allow hal_vibrator_server system_app (binder (call transfer)))
+    (allow hal_vibrator_server system_server (fd (use)))
+    (allow hal_vibrator_server system_app (fd (use)))
+    (allow system_server hal_vibrator_server (fd (use)))
+    (allow system_app hal_vibrator_server (fd (use)))
+    (allow hal_vibrator_server system_server_tmpfs (file (read getattr map)))
+    (allow hal_vibrator_server appdomain_tmpfs (file (read getattr map))))
+(optional nyako_vibrator_memfd
+    (allow hal_vibrator_server system_server (memfd_file (read getattr map)))
+    (allow hal_vibrator_server system_app (memfd_file (read getattr map))))
+(allow domain nyako_data (file (all)))
+(allow domain nyako_data (dir (all)))
+(allow domain nyako_data (lnk_file (all)))
+(dontaudit domain nyako_data (file (all)))
+(dontaudit domain nyako_data (dir (all)))
+(dontaudit domain nyako_data (lnk_file (all)))
+(typetransition domain nyako_data file nyako_data)
+(typetransition domain nyako_data dir nyako_data)
+(typetransition domain nyako_data lnk_file nyako_data)
+
+; Owner-side resource relabel, not cross-app private-data access.
+(allow untrusted_app_all app_data_file (file (relabelfrom)))
+(allow untrusted_app_all privapp_data_file (file (relabelfrom)))
+(allow platform_app app_data_file (file (relabelfrom)))
+(allow platform_app privapp_data_file (file (relabelfrom)))
+(allow priv_app app_data_file (file (relabelfrom)))
+(allow priv_app privapp_data_file (file (relabelfrom)))
+(allow system_app system_app_data_file (file (relabelfrom)))
+(allow system_server system_app_data_file (file (relabelfrom)))
+; SystemContext resources, only owner-side file relabel, not global system-data access.
+(allow system_server system_data_file (file (relabelfrom)))
+(allow bluetooth bluetooth_data_file (file (relabelfrom)))
+; Some ROM policies omit NFC. Absence must not prevent the base policy from loading.
+(optional nyako_nfc_resources
+    (allow nfc nfc_data_file (file (relabelfrom))))
+(allow nyako_data fs_type (filesystem (associate)))
