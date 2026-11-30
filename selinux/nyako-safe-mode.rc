@@ -1,5 +1,5 @@
 # ROM only: install with nyako-safe-mode.cil and the executable/file_contexts.
-# Magisk starts the same binary from post-fs-data.sh in its own root context.
+# A compatible loader starts the same binary from post-fs-data.sh in its own root context.
 service nyako_safemode /system/bin/nyako_safemode
     user root
     group root input

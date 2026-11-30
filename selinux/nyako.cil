@@ -2,7 +2,7 @@
 (type nyako_data)
 (typeattributeset file_type (nyako_data))
 (typeattributeset mlstrustedobject (nyako_data))
-; Required by the system-server Hook engine; supplied by Magisk for Zygisk.
+; Required by the system-server hook engine; declare it explicitly in ROM policy.
 (allow system_server self (process (execmem)))
 (allow zygote self (process (execmem)))
 ; FreezeV2 network pass-through reads /proc/net/tcp* (proc_net_tcp_udp).

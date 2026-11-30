@@ -25,25 +25,12 @@ function Find-NdkPath {
     $sdkRoots = @(
         [Environment]::GetEnvironmentVariable('ANDROID_SDK_ROOT'),
         [Environment]::GetEnvironmentVariable('ANDROID_HOME'),
-        (Join-Path $env:LOCALAPPDATA 'Android\Sdk'),
-        'C:\Android\Sdk',
-        'D:\Android\Sdk'
+        (Join-Path $env:LOCALAPPDATA 'Android\Sdk')
     ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
     foreach ($sdk in $sdkRoots) {
         $ndkDir = Join-Path $sdk 'ndk'
         if (-not (Test-Path -LiteralPath $ndkDir)) { continue }
         $hit = Get-ChildItem -LiteralPath $ndkDir -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-        if ($hit) { return $hit.FullName }
-    }
-    foreach ($base in 'C:\Android\ndk', 'D:\Android\ndk') {
-        if (-not (Test-Path -LiteralPath $base)) { continue }
-        $hit = Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-        if ($hit) { return $hit.FullName }
-    }
-    foreach ($drive in 'C:\', 'D:\') {
-        $hit = Get-ChildItem -Path ($drive + 'android-ndk-r*') -Directory -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending | Select-Object -First 1
         if ($hit) { return $hit.FullName }
     }
@@ -61,8 +48,7 @@ function Find-SdkPath {
         $p = [Environment]::GetEnvironmentVariable($v)
         if ($p -and (Test-Path -LiteralPath $p)) { return $p }
     }
-    foreach ($p in 'D:\SDK', 'C:\Android\Sdk', 'D:\Android\Sdk',
-                   (Join-Path $env:LOCALAPPDATA 'Android\Sdk')) {
+    foreach ($p in @((Join-Path $env:LOCALAPPDATA 'Android\Sdk'))) {
         if (Test-Path -LiteralPath $p) { return $p }
     }
     return $null

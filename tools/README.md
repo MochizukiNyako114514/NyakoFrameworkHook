@@ -7,6 +7,7 @@
 - 需要 root 写入 `/data/local/nyako/`
 - 插件运行本身不请求 su
 - 安装/修改后需要重启目标作用域
+- 当前 APK 使用 **Android Debug** 证书签名，仅适合测试；正式分发前请使用自己的 release key 重新签名
 
 ## app_process64
 

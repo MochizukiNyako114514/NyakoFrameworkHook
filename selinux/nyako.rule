@@ -1,12 +1,11 @@
-# Magisk/KernelSU magiskpolicy syntax. nyako_data is an OBJECT type.
+# magiskpolicy-compatible syntax. nyako_data is an OBJECT type.
 type nyako_data file_type
 typeattribute nyako_data mlstrustedobject
 # Parent directory access stays under the ROM's existing policy.
-# Same shared-data model as Vector's xposed_data; Unix permissions still apply.
-# Vector checks this before system-server injection; Magisk supplies it for Zygisk.
+# Shared-data model for framework files; Unix permissions still apply.
 # ROM integration must carry it explicitly instead of depending on a root provider.
 allow system_server system_server process execmem
-# Zygisk supplies both grants. Built-in Nyako must not depend on a root provider.
+# The grants below are explicit. Built-in Nyako must not depend on a root provider.
 allow zygote zygote process execmem
 # FreezeV2 network pass-through reads /proc/net/tcp* (proc_net_tcp_udp);
 # some ROM policies deny this read to system_server.
@@ -17,12 +16,12 @@ allow system_server proc_net_tcp_udp file { read open getattr }
 # ordinary file/anonymous-memory grants above remain independent.
 allow system_server system_server memfd_file { read write getattr map execute }
 allow zygote zygote memfd_file { read write getattr map execute }
-# Unlike a root-daemon supplied Zygisk FD, Nyako/LSPlant creates its own memfd.
-# Declare its complete create/open path instead of relying on this phone's base.
+# Nyako creates its own memfd. Declare its complete create/open path instead
+# of relying on the device's base policy.
 allow system_server system_server memfd_file { create open }
 allow zygote zygote memfd_file { create open }
-# Common embedded RTP/SharedMemory path: part of the FRAMEWORK policy, not
-# the OnePlus boot companion. Targets are vendor implementation attributes.
+# Common embedded RTP/SharedMemory path: part of the FRAMEWORK policy, not a
+# vendor boot companion. Targets are vendor implementation attributes.
 allow { system_server system_app } hal_vibrator_service service_manager find
 allow { system_server system_app } hal_vibrator_server binder { call transfer }
 allow hal_vibrator_server { system_server system_app } binder { call transfer }
@@ -33,7 +32,7 @@ allow hal_vibrator_server { system_server system_app } memfd_file { read getattr
 allow domain nyako_data { file dir lnk_file } *
 dontaudit domain nyako_data { file dir lnk_file } *
 # New children inherit the parent type by default. Do not use attribute-valued
-# type_transition here: magiskpolicy's runtime transition API takes concrete types.
+# type_transition here: runtime policy tools take concrete types.
 # The CIL form can use attributes because secilc expands them at compile time.
 
 # Only the owner (also checked by the kernel) may relabel its extracted resource.

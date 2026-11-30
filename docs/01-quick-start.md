@@ -31,19 +31,19 @@ jni/                          插件 ndk-build 配置
 1. `ANDROID_NDK_HOME`
 2. `ANDROID_NDK_ROOT`
 3. `ANDROID_NDK`
-4. Android SDK 的 `ndk/` 子目录（`%LOCALAPPDATA%\Android\Sdk\ndk`、`C:\Android\Sdk\ndk`、`D:\Android\Sdk\ndk`）
-5. `C:\Android\ndk`、`D:\Android\ndk`，以及 `C:\`、`D:\` 根目录下的 `android-ndk-r*`
+4. Android SDK 的 `ndk/` 子目录（通过 `ANDROID_SDK_ROOT`、`ANDROID_HOME`
+   或 `%LOCALAPPDATA%\Android\Sdk` 定位）
 
-SDK 会探测 `ANDROID_SDK_ROOT`、`ANDROID_HOME`、`%LOCALAPPDATA%\Android\Sdk`、
-`C:\Android\Sdk`、`D:\Android\Sdk`，以及常见的 `D:\SDK`。
+SDK 会探测 `ANDROID_SDK_ROOT`、`ANDROID_HOME`、`%LOCALAPPDATA%\Android\Sdk`
+等常见位置。
 
-也可以显式传入：
+也可以显式传入（把占位符替换为实际路径）：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build_plugin.ps1 hello `
-  -NdkPath  'C:\path\to\android-ndk' `
-  -SdkPath  'C:\path\to\android-sdk' `
-  -JavaHome 'C:\path\to\jdk'
+  -NdkPath  '<NDK 路径>' `
+  -SdkPath  '<SDK 路径>' `
+  -JavaHome '<JDK 路径>'
 ```
 
 ## 3. 构建单个插件

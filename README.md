@@ -104,9 +104,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build_plugin.ps1 h
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build_plugin.ps1 hello `
-  -NdkPath  'C:\path\to\android-ndk' `
-  -SdkPath  'C:\path\to\android-sdk' `
-  -JavaHome 'C:\path\to\jdk'
+  -NdkPath  '<NDK 路径>' `
+  -SdkPath  '<SDK 路径>' `
+  -JavaHome '<JDK 路径>'
 ```
 
 产物：
@@ -198,6 +198,8 @@ adb logcat -s NyakoFrameworkHook Nyako NyakoZ NyakoRuntime NyakoRes NyakoBridge 
 - 管理器：`tools/NyakoManager.apk`
 - 核心 SHA256：见 [prebuilt/README.md](prebuilt/README.md)
 - 插件通过 `LOCAL_SHARED_LIBRARIES := nyako_core` 链接预编译核心
+
+> `tools/NyakoManager.apk` 当前使用 **Android Debug** 证书签名，仅适合测试；正式分发前请使用你自己的 release key 重新签名。
 
 ROM 侧需要：
 
